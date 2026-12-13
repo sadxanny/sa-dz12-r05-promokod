@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant U as Пользователь
+    participant FE as Frontend
+    participant BE as Backend
+    participant DB as Orders DB
+
+    note over U,DB: As Is (проблемное поведение)
+    U->>FE: ввести промокод WELCOME10
+    FE->>BE: POST /cart/promocode
+    BE->>DB: получить правила промокода
+    BE-->>FE: скидка применена (без проверки истории)
+    FE-->>U: промокод принят, скидка показана
+
+    note over U,DB: To Be (после исправления)
+    U->>FE: ввести промокод WELCOME10
+    FE->>BE: POST /cart/promocode
+    BE->>DB: count(orders) WHERE user_id
+    alt заказов нет
+        BE-->>FE: 200, скидка применена
+        FE-->>U: промокод принят
+    else заказы уже есть
+        BE-->>FE: 409 PROMO_FIRST_ORDER_ONLY
+        FE-->>U: промокод действует только на первый заказ
+    end
+    U->>FE: подтвердить оплату заказа
+    FE->>BE: POST /orders checkout
+    BE->>DB: повторная проверка scope перед оплатой
+    alt промокод все еще допустим
+        BE-->>FE: заказ оплачен со скидкой
+    else промокод больше не допустим
+        BE-->>FE: 422, пересчет суммы без скидки
+    end

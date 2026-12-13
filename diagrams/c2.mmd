@@ -1,0 +1,12 @@
+flowchart LR
+    Browser["Браузер пользователя"]
+    Backend["Backend магазина (API)"]
+    PromoSvc["Promo Service"]
+    OrderSvc["Order Service"]
+    DB["Orders DB"]
+
+    Browser -->|"HTTPS, POST /cart/promocode"| Backend
+    Backend -->|"проверить правило промокода"| PromoSvc
+    PromoSvc -->|"count(orders) WHERE user_id"| OrderSvc
+    OrderSvc -->|"чтение заказов пользователя"| DB
+    Backend -->|"HTTPS, статус применения промокода"| Browser

@@ -1,0 +1,11 @@
+flowchart TB
+    API["API-контроллер /cart/promocode"]
+    Valid["Promo Validation: проверка scope FIRST_ORDER_ONLY"]
+    Hist["Order History Client"]
+    Repo["Cart/Order Repository"]
+    Audit["Audit/Logging"]
+
+    API --> Valid
+    Valid -->|"есть ли предыдущие заказы?"| Hist
+    Valid --> Repo
+    Valid --> Audit
